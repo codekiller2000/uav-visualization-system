@@ -81,3 +81,67 @@ def test_run_vault_timeout(monkeypatch):
     monkeypatch.setattr(subprocess, "run", boom)
     result = vr.run_vault(["windows", "discover"], timeout=1)
     assert not result.ok and "超时" in result.error
+
+
+def test_windows_discover_command(monkeypatch):
+    captured = {}
+
+    def fake_run(args, *, timeout, python=None):
+        captured["args"] = args
+        captured["timeout"] = timeout
+        return FakeCompleted(0, '{"accounts": []}')
+
+    monkeypatch.setattr(vr, "run_vault", fake_run)
+    result = vr.windows_discover()
+    assert result.ok
+    assert captured["args"] == ["windows", "discover"]
+    assert captured["timeout"] == 60
+
+
+def test_windows_capture_command(monkeypatch):
+    captured = {}
+
+    def fake_run(args, *, timeout, python=None):
+        captured["args"] = args
+        captured["timeout"] = timeout
+        return FakeCompleted(0, '{"snapshot": "/s/new"}')
+
+    monkeypatch.setattr(vr, "run_vault", fake_run)
+    result = vr.windows_capture("abc123", mode="incremental", max_db_mib=2048)
+    assert result.ok
+    assert captured["args"] == [
+        "windows", "capture", "--scope", "all", "--mode", "incremental",
+        "--source-id", "abc123", "--max-db-mib", "2048",
+    ]
+    assert captured["timeout"] >= 1800
+
+
+def test_windows_images_command(monkeypatch):
+    captured = {}
+
+    def fake_run(args, *, timeout, python=None):
+        captured["args"] = args
+        return FakeCompleted(0, '{"images": []}')
+
+    monkeypatch.setattr(vr, "run_vault", fake_run)
+    result = vr.windows_images("chat1", snapshot="/s/p", message_ids=["m1", "m2"])
+    assert result.ok
+    assert captured["args"] == [
+        "windows", "images", "chat1", "--snapshot", "/s/p",
+        "--message-id", "m1", "--message-id", "m2", "--decode", "--format", "json",
+    ]
+
+
+def test_snapshot_query_command(monkeypatch):
+    captured = {}
+
+    def fake_run(args, *, timeout, python=None):
+        captured["args"] = args
+        return FakeCompleted(0, '{"count": 0}')
+
+    monkeypatch.setattr(vr, "run_vault", fake_run)
+    vr.snapshot_query("/s/p", "history", "chat1", "--limit", "5000", "--offset", "0", "--type", "text")
+    assert captured["args"] == [
+        "snapshot", "--snapshot", "/s/p", "history", "chat1",
+        "--limit", "5000", "--offset", "0", "--type", "text", "--format", "json",
+    ]
