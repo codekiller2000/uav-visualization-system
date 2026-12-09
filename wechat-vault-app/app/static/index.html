@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微信本地库浏览器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>微信本地库浏览器</h1>
+  <nav>
+    <button data-view="home" class="active">首页</button>
+    <button data-view="sessions">会话</button>
+    <button data-view="search">搜索</button>
+  </nav>
+  <span id="snapshot-badge">快照状态加载中…</span>
+</header>
+
+<main id="view-home" class="view">
+  <section class="card" id="status-card"><p>加载中…</p></section>
+  <section class="card">
+    <button id="btn-discover" class="primary">刷新快照</button>
+    <div id="capture-area"></div>
+  </section>
+  <section class="card">
+    <p class="muted">首次使用：先在此电脑登录微信，再点击「刷新快照」完成首次全量采集；之后每次点击为增量刷新。全部数据仅保存在本机，程序不联网。</p>
+  </section>
+</main>
+
+<main id="view-sessions" class="view hidden">
+  <ul id="session-list" class="list"><li class="muted">加载中…</li></ul>
+</main>
+
+<main id="view-chat" class="view hidden">
+  <div class="chat-toolbar">
+    <button data-back="sessions">← 返回</button>
+    <span id="chat-title"></span>
+    <label>起 <input type="date" id="filter-start"></label>
+    <label>止 <input type="date" id="filter-end"></label>
+    <select id="filter-type">
+      <option value="">全部类型</option>
+      <option value="text">文字</option>
+      <option value="image">图片</option>
+      <option value="file">文件</option>
+      <option value="link">链接</option>
+      <option value="video">视频</option>
+      <option value="voice">语音</option>
+    </select>
+    <button id="btn-apply-filter">筛选</button>
+    <button id="btn-export" class="primary">导出 Word</button>
+  </div>
+  <div id="messages" class="messages"><p class="muted">加载中…</p></div>
+</main>
+
+<main id="view-search" class="view hidden">
+  <div class="search-bar">
+    <input id="search-keyword" placeholder="输入关键词">
+    <label><input type="checkbox" id="search-global" checked> 全局</label>
+    <button id="btn-search" class="primary">搜索</button>
+  </div>
+  <ul id="search-results" class="list"></ul>
+</main>
+
+<div id="export-dialog" class="overlay hidden">
+  <div class="dialog card">
+    <h3>导出聊天记录到 Word</h3>
+    <p id="export-chat-label"></p>
+    <label>开始日期 <input type="date" id="export-start"></label>
+    <label>结束日期 <input type="date" id="export-end"></label>
+    <p class="muted">只导出文字与图片（图片取本地最清晰副本）；系统消息、语音、文件等类型不导出。图片解码需要微信数据仍在原目录。</p>
+    <div class="row">
+      <button id="btn-export-confirm" class="primary">开始导出</button>
+      <button data-close="export-dialog">取消</button>
+    </div>
+    <div id="export-progress" class="hidden"><p id="export-progress-text"></p></div>
+  </div>
+</div>
+
+<div id="lightbox" class="overlay hidden"><img id="lightbox-img" alt="预览"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
