@@ -1,5 +1,4 @@
 import subprocess
-from types import SimpleNamespace
 
 import pytest
 import vault_runner as vr
@@ -89,7 +88,7 @@ def test_windows_discover_command(monkeypatch):
     def fake_run(args, *, timeout, python=None):
         captured["args"] = args
         captured["timeout"] = timeout
-        return FakeCompleted(0, '{"accounts": []}')
+        return vr.VaultResult(ok=True, data={"accounts": []})
 
     monkeypatch.setattr(vr, "run_vault", fake_run)
     result = vr.windows_discover()
@@ -104,7 +103,7 @@ def test_windows_capture_command(monkeypatch):
     def fake_run(args, *, timeout, python=None):
         captured["args"] = args
         captured["timeout"] = timeout
-        return FakeCompleted(0, '{"snapshot": "/s/new"}')
+        return vr.VaultResult(ok=True, data={"snapshot": "/s/new"})
 
     monkeypatch.setattr(vr, "run_vault", fake_run)
     result = vr.windows_capture("abc123", mode="incremental", max_db_mib=2048)
@@ -121,14 +120,14 @@ def test_windows_images_command(monkeypatch):
 
     def fake_run(args, *, timeout, python=None):
         captured["args"] = args
-        return FakeCompleted(0, '{"images": []}')
+        return vr.VaultResult(ok=True, data={"images": []})
 
     monkeypatch.setattr(vr, "run_vault", fake_run)
     result = vr.windows_images("chat1", snapshot="/s/p", message_ids=["m1", "m2"])
     assert result.ok
     assert captured["args"] == [
         "windows", "images", "chat1", "--snapshot", "/s/p",
-        "--message-id", "m1", "--message-id", "m2", "--decode", "--format", "json",
+        "--message-id", "m1", "--message-id", "m2", "--decode",
     ]
 
 
@@ -137,11 +136,11 @@ def test_snapshot_query_command(monkeypatch):
 
     def fake_run(args, *, timeout, python=None):
         captured["args"] = args
-        return FakeCompleted(0, '{"count": 0}')
+        return vr.VaultResult(ok=True, data={"count": 0})
 
     monkeypatch.setattr(vr, "run_vault", fake_run)
     vr.snapshot_query("/s/p", "history", "chat1", "--limit", "5000", "--offset", "0", "--type", "text")
     assert captured["args"] == [
         "snapshot", "--snapshot", "/s/p", "history", "chat1",
-        "--limit", "5000", "--offset", "0", "--type", "text", "--format", "json",
+        "--limit", "5000", "--offset", "0", "--type", "text",
     ]
