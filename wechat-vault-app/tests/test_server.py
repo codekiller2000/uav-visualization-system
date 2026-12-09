@@ -120,7 +120,7 @@ def test_history_args(client, monkeypatch):
     assert status == 200
     assert calls["args"] == [
         "history", "c1", "--start", "2026-05-01", "--end", "2026-05-02",
-        "--type", "text", "--limit", "100", "--offset", "300", "--format", "json",
+        "--type", "text", "--limit", "100", "--offset", "300",
     ]
 
 
@@ -148,7 +148,7 @@ def test_stats_args(client, monkeypatch):
     monkeypatch.setattr(vr, "snapshot_query", fake_query)
     status, _ = client.get("/api/stats?chat_id=c1&start=2026-05-01")
     assert status == 200
-    assert calls["args"] == ["stats", "c1", "--start", "2026-05-01", "--format", "json"]
+    assert calls["args"] == ["stats", "c1", "--start", "2026-05-01"]
 
 
 def test_discover_passthrough_and_error(client, monkeypatch):

@@ -73,7 +73,8 @@ def run_vault(args, *, timeout=600.0, python=None):
             timeout=timeout, cwd=str(VENDOR_SCRIPTS),
         )
     except subprocess.TimeoutExpired:
-        return VaultResult(ok=False, error=f"命令超时（{timeout:.0f}s）：{' '.join(str(a) for a in args[:3])}")
+        return VaultResult(ok=False, returncode=-1,
+                           error=f"命令超时（{timeout:.0f}s）：{' '.join(str(a) for a in args[:3])}")
     data = parse_output(proc.stdout)
     if proc.returncode == 0:
         if data is not None:
@@ -108,6 +109,8 @@ def windows_images(chat_id, *, snapshot=None, message_ids=None):
         args += ["--snapshot", str(snapshot)]
     for mid in message_ids or []:
         args += ["--message-id", str(mid)]
+    if message_ids:
+        args += ["--limit", str(len(message_ids))]
     args += ["--decode"]
     return run_vault(args, timeout=900)
 

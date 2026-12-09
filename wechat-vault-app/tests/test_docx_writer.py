@@ -1,8 +1,5 @@
 import struct
 import zipfile
-from pathlib import Path
-
-import pytest
 
 import docx_writer as dw
 

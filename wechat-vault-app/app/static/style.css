@@ -35,7 +35,7 @@ pre { background: #f7f8f9; padding: 8px; border-radius: 6px; overflow: auto; fon
 .msg.right .bubble { background: #d3f4e0; }
 .msg-img { max-width: 260px; max-height: 260px; border-radius: 8px; cursor: zoom-in; display: block; }
 .search-bar { display: flex; gap: 8px; margin-bottom: 12px; }
-.search-bar input[type=text] { flex: 1; }
+.search-bar input[type=text], .search-bar input[type="search"], #search-keyword { flex: 1; }
 input, select { border: 1px solid #d0d3d6; border-radius: 6px; padding: 6px 8px; font-size: 13px; }
 .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 10; }
 .dialog { width: 420px; display: flex; flex-direction: column; gap: 10px; }

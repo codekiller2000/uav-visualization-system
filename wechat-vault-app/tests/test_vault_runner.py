@@ -127,8 +127,20 @@ def test_windows_images_command(monkeypatch):
     assert result.ok
     assert captured["args"] == [
         "windows", "images", "chat1", "--snapshot", "/s/p",
-        "--message-id", "m1", "--message-id", "m2", "--decode",
+        "--message-id", "m1", "--message-id", "m2", "--limit", "2", "--decode",
     ]
+
+
+def test_windows_images_limit_matches_request_size(monkeypatch):
+    captured = {}
+
+    def fake_run(args, *, timeout, python=None):
+        captured["args"] = args
+        return vr.VaultResult(ok=True, data={"images": []})
+
+    monkeypatch.setattr(vr, "run_vault", fake_run)
+    vr.windows_images("chat1", message_ids=["a"])
+    assert captured["args"] == ["windows", "images", "chat1", "--message-id", "a", "--limit", "1", "--decode"]
 
 
 def test_snapshot_query_command(monkeypatch):
@@ -139,7 +151,8 @@ def test_snapshot_query_command(monkeypatch):
         return vr.VaultResult(ok=True, data={"count": 0})
 
     monkeypatch.setattr(vr, "run_vault", fake_run)
-    vr.snapshot_query("/s/p", "history", "chat1", "--limit", "5000", "--offset", "0", "--type", "text")
+    result = vr.snapshot_query("/s/p", "history", "chat1", "--limit", "5000", "--offset", "0", "--type", "text")
+    assert result.ok
     assert captured["args"] == [
         "snapshot", "--snapshot", "/s/p", "history", "chat1",
         "--limit", "5000", "--offset", "0", "--type", "text",

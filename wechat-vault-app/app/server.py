@@ -161,8 +161,7 @@ def route_history(params):
         if params.get(key):
             args += ["--" + key, str(params[key])]
     args += ["--limit", str(_clamp_int(params.get("limit"), 100, 1, 5000)),
-             "--offset", str(_clamp_int(params.get("offset"), 0, 0, 200000)),
-             "--format", "json"]
+             "--offset", str(_clamp_int(params.get("offset"), 0, 0, 200000))]
     return _passthrough(vr.snapshot_query(snap, *args))
 
 
@@ -192,7 +191,6 @@ def route_stats(params):
     for key in ("start", "end"):
         if params.get(key):
             args += ["--" + key, str(params[key])]
-    args += ["--format", "json"]
     return _passthrough(vr.snapshot_query(snap, *args))
 
 
@@ -310,8 +308,11 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:  # noqa: BLE001 - 路由边界兜底
             status, payload = 500, {"error": f"服务器内部错误：{exc}"}
         if isinstance(payload, dict) and "_file" in payload:
-            return self._send_file(payload["_file"], payload.get("_filename"),
-                                   payload.get("_content_type", "application/octet-stream"))
+            try:
+                return self._send_file(payload["_file"], payload.get("_filename"),
+                                       payload.get("_content_type", "application/octet-stream"))
+            except OSError as exc:
+                return self._send_json(404, {"error": f"文件读取失败：{exc}"})
         self._send_json(status, payload)
 
     def _send_json(self, status, payload):
@@ -339,12 +340,15 @@ class Handler(BaseHTTPRequestHandler):
         file_path = STATIC_DIR / name
         if not file_path.is_file():
             return self._send_json(404, {"error": "静态文件缺失（构建不完整）"})
-        data = file_path.read_bytes()
-        self.send_response(200)
-        self.send_header("Content-Type", STATIC_TYPES[name])
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
+        try:
+            data = file_path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", STATIC_TYPES[name])
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        except OSError as exc:
+            return self._send_json(404, {"error": f"静态文件读取失败：{exc}"})
 
 
 def make_server(port=0):
