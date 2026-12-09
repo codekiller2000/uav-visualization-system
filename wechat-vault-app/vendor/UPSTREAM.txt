@@ -1,0 +1,6 @@
+上游仓库: https://github.com/mcncarl/yichen-skills
+目录: yichen-wechat-local-vault
+commit: 796106dcf22e60b2e5a7cc3547228f1c2ba070e3
+拉取日期: 2026-12-09
+拉取方式: git clone --depth 1 后整目录拷贝 scripts/
+改动: 无（vendor 脚本只读，永不修改）
